@@ -18,6 +18,10 @@ All notable changes to Grade Tracker are documented here. This project follows a
 
 Read-only guest sharing remains planned Milestone 2 work.
 
+### Changed
+
+- Applied nonbreaking dependency security updates and documented the remaining Prisma development-tool audit risk.
+
 ## [milestone-1] - 2026-09-29
 
 ### Added

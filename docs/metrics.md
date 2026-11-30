@@ -40,6 +40,13 @@ Count a deployment when the CD pipeline successfully publishes a new application
 |------|-------------------|-------------|--------|----------|
 | 2026-11-29 | Milestone 3 baseline | Public production | Not deployed | No public deployment exists yet. |
 
+## Dependency audit trend
+
+| Date | Version or commit | Findings | Result | Notes |
+|------|-------------------|----------|--------|-------|
+| 2026-11-29 | Milestone 3 baseline | 13 (5 moderate, 6 high, 2 critical) | Fail | Initial `npm audit` result. |
+| 2026-11-30 | Nonbreaking dependency updates | 3 high | Residual risk accepted | No critical or moderate findings remain. The remaining Prisma development-tool advisories require a breaking downgrade; see the risk register. |
+
 ## Collection procedure
 
 1. Run `npm run test:coverage` after each major testing change and append the three line-coverage values.
