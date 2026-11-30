@@ -57,5 +57,10 @@ jobs:
             echo "RENDER_DEPLOY_HOOK_URL secret is not set, skipping deploy."
             exit 0
           fi
-          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
+          # trim spaces or a newline that may have been pasted into the secret
+          HOOK="$(printf '%s' "$RENDER_DEPLOY_HOOK_URL" | tr -d '[:space:]')"
+          RESPONSE="$(curl -fsS -X POST "$HOOK")"
+          # Render answers with the new deploy id, for example {"deploy":{"id":"dep-..."}}
+          echo "Render response: $RESPONSE"
+          echo "$RESPONSE" | grep -q '"id":"dep-' || { echo "Render did not start a deploy."; exit 1; }
           echo "Render deploy started."
