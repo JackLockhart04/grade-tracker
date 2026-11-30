@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "lint": "eslint src vite.config.ts",
     "test": "vitest run --passWithNoTests",
     "test:coverage": "vitest run --coverage --coverage.include=\"src/**/*.{ts,tsx}\" --coverage.exclude=\"src/**/*.d.ts\" --passWithNoTests",
     "preview": "vite preview"
