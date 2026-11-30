@@ -9,6 +9,7 @@ import { createSessionMiddleware } from "./auth/session.js";
 import { environment } from "./config/environment.js";
 import { createCourseRouter } from "./courses/router.js";
 import { checkDatabase as defaultCheckDatabase } from "./database/readiness.js";
+import { createGuestRouter } from "./sharing/guest-router.js";
 import { createShareRouter } from "./sharing/router.js";
 
 type AppDependencies = {
@@ -78,6 +79,8 @@ export function createApp({
   });
 
   app.use("/api/auth", createAuthRouter());
+  // guest view of a shared summary; mounted before the login-only routers
+  app.use("/api", createGuestRouter());
   app.use("/api", requireAuthentication, createCourseRouter());
   app.use("/api", requireAuthentication, createAssignmentRouter());
   app.use("/api", requireAuthentication, createShareRouter());
