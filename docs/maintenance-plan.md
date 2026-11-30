@@ -30,14 +30,14 @@ Dependabot is not set up. Dependencies are checked by hand:
 
 ### Residual Prisma advisories
 
-`npm audit` still reports 3 high-severity advisories in the Prisma development toolchain (checked November 30, 2026). npm's only automatic fix is a breaking Prisma downgrade, so the risk is accepted (R4 in [risk-register.md](risk-register.md)). Recheck these advisories when a new Prisma release comes out, and upgrade once a compatible fix is available.
+`npm audit` still reports 3 high-severity advisories that come in through Prisma (they also show with `npm audit --omit=dev`) (checked November 30, 2026). npm's only automatic fix is a breaking Prisma downgrade, so the risk is accepted (R4 in [risk-register.md](risk-register.md)). Recheck these advisories when a new Prisma release comes out, and upgrade once a compatible fix is available.
 
 ## Deployment
 
 The app runs on Render as one Docker web service (`grade-tracker`, free plan) with a Render Postgres database (`grade-tracker-db`, free plan). The setup is described in the Deployment section of the README and in `render.yaml`.
 
-- **Redeploy:** Render has auto-deploy turned on for `main`. Every commit that reaches `main` starts a new build and deploy. A deploy can also be started by hand from the service page in the Render dashboard with **Manual Deploy**.
-- **CI and deploys:** Render deploys each new commit on `main`; it does not wait for the CI run on `main`. CI must therefore pass on the pull request before it is merged.
+- **Redeploy:** Render's own auto-deploy does not work for this service, because Render's GitHub connection cannot see the team repository. Deploys are started with the service's deploy hook instead. The `deploy` job in `ci.yml` calls the hook after the checks pass on `main`, using the `RENDER_DEPLOY_HOOK_URL` repository secret. As of November 30, 2026 that secret holds a wrong value (a Google redirect link instead of the Render link), so the job shows a warning and the hook is called by hand after CI passes. The repository owner can fix this by pasting the plain hook link from Render > Settings > Deploy Hook into the secret. A deploy can also be started from the Render dashboard with **Manual Deploy**.
+- **CI and deploys:** the deploy job only runs after lint, tests, and the build pass on `main`, so a commit that fails CI is not deployed. CI must also pass on the pull request before it is merged.
 - **Rollback:** there are two ways to roll back.
   1. In the Render dashboard, open the service's **Events** list, pick an earlier successful deploy, and choose **Rollback**. This is the fastest option.
   2. Revert the merge commit on a branch (`git revert -m 1 <merge-commit>`), open a pull request, and merge it. Render then deploys the reverted code. Use this so `main` matches what is running.
@@ -77,4 +77,4 @@ The app runs on Render as one Docker web service (`grade-tracker`, free plan) wi
 1. Open the failed run from the pull request's checks and find the failing step (install, Prisma generate, lint, test, or build).
 2. Reproduce it locally with the same command, for example `npm run lint` or `npm test`.
 3. Fix the problem on the same branch and push. CI runs again automatically.
-4. Do not merge a pull request with a failing check. If CI fails on `main` after a merge, fix it or revert the merge right away, because Render has already deployed that commit.
+4. Do not merge a pull request with a failing check. If CI fails on `main` after a merge, the deploy job does not run, so the live site stays on the last good version. Fix it or revert the merge before deploying.

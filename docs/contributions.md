@@ -13,7 +13,7 @@ This file records each team member's contributions to the Milestone 3 and Milest
 - Expanded the client and server tests, raising line coverage from about 45% to about 76% in both workspaces (PR #13).
 - Applied the nonbreaking dependency audit fixes and documented the remaining Prisma advisories (PR #14).
 - Built US-06 sharing-link management: the migration, API, dashboard controls, and tests (PR #15).
-- Merged the deployment pull request (PR #16).
+- Merged PRs #16 through #20 and added the `RENDER_DEPLOY_HOOK_URL` repository secret.
 
 ### Emanuel Melvin
 
@@ -22,8 +22,9 @@ This file records each team member's contributions to the Milestone 3 and Milest
 - Checked the live site after deployment (`/api/health`, `/api/ready`, and the demo login).
 - Built US-07 guest viewing: the read-only `GET /api/shared/:token` route, the guest summary page, and their tests (PR #17).
 - Added the `deploy` job to the CI workflow that calls the Render deploy hook after the checks pass on `main` (PR #19).
-- Fixed the README and verification guide for the final release and wrote the Milestone 3 report.
-- Wrote the Milestone 3 report, the maintenance plan, the retrospective, and the remaining Milestone 3 documentation, and collected the evidence.
+- Wrote the Milestone 3 documents: overview, maintenance plan, retrospective, and updates to the AI record, risk register, metrics, and contributions (PRs #18, #20, #21, #23).
+- Made the deploy job show Render's reply so a wrong hook secret is visible (PR #22).
+- Fixed the README and verification guide for the final release, collected the evidence, and wrote the Milestone 3 report.
 
 ## Milestone 2
 
