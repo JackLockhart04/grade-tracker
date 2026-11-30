@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import express, { type NextFunction, type Request, type Response } from "express";
 import helmet from "helmet";
 import { createAssignmentRouter } from "./assignments/router.js";
@@ -11,7 +13,13 @@ import { createShareRouter } from "./sharing/router.js";
 
 type AppDependencies = {
   checkDatabase?: () => Promise<void>;
+  clientDistDir?: string;
 };
+
+// where the built React app lives (npm run build puts it in client/dist)
+const defaultClientDistDir =
+  process.env.CLIENT_DIST_DIR ??
+  fileURLToPath(new URL("../../client/dist", import.meta.url));
 
 export function isMalformedJsonError(error: unknown): boolean {
   return Boolean(
@@ -40,6 +48,7 @@ export function handleApplicationError(
 
 export function createApp({
   checkDatabase = defaultCheckDatabase,
+  clientDistDir = defaultClientDistDir,
 }: AppDependencies = {}) {
   const app = express();
 
@@ -72,6 +81,20 @@ export function createApp({
   app.use("/api", requireAuthentication, createCourseRouter());
   app.use("/api", requireAuthentication, createAssignmentRouter());
   app.use("/api", requireAuthentication, createShareRouter());
+
+  // unknown /api routes get a JSON 404 instead of the React page
+  app.use("/api", (_request, response) => {
+    response.status(404).json({ error: "Not found." });
+  });
+
+  // in production one server hands out both the API and the React app,
+  // so the client and the API are on the same site (needed for the session cookie)
+  if (existsSync(clientDistDir)) {
+    app.use(express.static(clientDistDir));
+    app.get("/{*path}", (_request, response) => {
+      response.sendFile("index.html", { root: clientDistDir });
+    });
+  }
 
   app.use(handleApplicationError);
 
