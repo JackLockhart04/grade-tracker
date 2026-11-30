@@ -21,6 +21,7 @@ Baseline date: November 29, 2026
 | Date | Version or commit | Client lines | Server lines | Calculation lines | Notes |
 |------|-------------------|--------------|--------------|-------------------|-------|
 | 2026-11-29 | Milestone 3 baseline | 45.56% | 44.28% | 98.18% | Existing Milestone 2 suites; sharing and broader CRUD/UI tests remain to be added. |
+| 2026-11-30 | Coverage expansion | 76.79% | 76.50% | 98.18% | Added authentication, course, assignment, and client interaction tests; 30 client and 91 server tests pass. |
 
 ## Code-quality trend
 
@@ -29,6 +30,7 @@ ESLint errors are the selected code-quality indicator because the CI workflow me
 | Date | Version or commit | ESLint errors | Result | Notes |
 |------|-------------------|---------------|--------|-------|
 | 2026-11-29 | Milestone 3 baseline | 0 | Pass | Root lint command covers client, server, Prisma, and repository scripts. |
+| 2026-11-30 | Coverage expansion | 0 | Pass | The expanded test suites pass the existing repository lint configuration. |
 
 ## Deployment frequency
 
