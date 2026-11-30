@@ -23,6 +23,7 @@ Baseline date: November 29, 2026
 | 2026-11-29 | Milestone 3 baseline | 45.56% | 44.28% | 98.18% | Existing Milestone 2 suites; sharing and broader CRUD/UI tests remain to be added. |
 | 2026-11-30 | Coverage expansion | 76.79% | 76.50% | 98.18% | Added authentication, course, assignment, and client interaction tests; 30 client and 91 server tests pass. |
 | 2026-11-30 | US-06 sharing links | 76.36% | 76.98% | 98.18% | Added sharing-link management and focused tests; 32 client and 96 server tests pass. |
+| 2026-11-30 | PR #16 Render deployment (`d8c71b5`) | 77.09% (212/275) | 77.10% (394/511) | 98.18% | Measured on `main` after the merge. Added production static-file and `/api` 404 tests; 32 client and 98 server tests pass. |
 
 ## Code-quality trend
 
@@ -33,6 +34,7 @@ ESLint errors are the selected code-quality indicator because the CI workflow me
 | 2026-11-29 | Milestone 3 baseline | 0 | Pass | Root lint command covers client, server, Prisma, and repository scripts. |
 | 2026-11-30 | Coverage expansion | 0 | Pass | The expanded test suites pass the existing repository lint configuration. |
 | 2026-11-30 | US-06 sharing links | 0 | Pass | Sharing API, client controls, tests, and migration pass the existing lint configuration. |
+| 2026-11-30 | PR #16 Render deployment (`d8c71b5`) | 0 | Pass | Measured on `main` after the merge; CI passed on the pull request and on the push to `main`. |
 
 ## Deployment frequency
 
@@ -41,6 +43,7 @@ Count a deployment when the CD pipeline successfully publishes a new application
 | Date | Version or commit | Environment | Result | Evidence |
 |------|-------------------|-------------|--------|----------|
 | 2026-11-29 | Milestone 3 baseline | Public production | Not deployed | No public deployment exists yet. |
+| 2026-11-30 | PR #16 merge (`d8c71b5`) | Public production (Render, <https://grade-tracker-4cgo.onrender.com>) | Live | First public deployment. Render deploy list shows 1 successful deploy (status `live`, started manually when the service was created, finished 20:09 UTC). `/api/health` returns 200 and `/api/ready` returns ready. |
 
 ## Dependency audit trend
 
@@ -48,6 +51,7 @@ Count a deployment when the CD pipeline successfully publishes a new application
 |------|-------------------|----------|--------|-------|
 | 2026-11-29 | Milestone 3 baseline | 13 (5 moderate, 6 high, 2 critical) | Fail | Initial `npm audit` result. |
 | 2026-11-30 | Nonbreaking dependency updates | 3 high | Residual risk accepted | No critical or moderate findings remain. The remaining Prisma development-tool advisories require a breaking downgrade; see the risk register. |
+| 2026-11-30 | PR #16 Render deployment (`d8c71b5`) | 3 high | Residual risk accepted | Unchanged; the same Prisma development-tool advisories remain. |
 
 ## Collection procedure
 
