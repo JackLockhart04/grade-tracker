@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Dashboard } from "./Dashboard";
 
@@ -120,6 +120,7 @@ function submitProjection() {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -345,5 +346,188 @@ describe("What-If calculator", () => {
       await second.promise;
     });
     expect(await screen.findByText("90.34%")).toBeTruthy();
+  });
+});
+
+describe("course management", () => {
+  it("creates a course and refreshes the course list", async () => {
+    let listRequests = 0;
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, options?: RequestInit) => {
+      const path = String(input);
+      if (path === "/api/courses" && !options?.method) {
+        listRequests += 1;
+        return jsonResponse({
+          courses: listRequests === 1 ? [] : [course],
+          cumulativeGpa: listRequests === 1 ? null : 3,
+          gradedCreditHours: listRequests === 1 ? 0 : 3,
+        });
+      }
+      if (path === "/api/courses" && options?.method === "POST") {
+        return jsonResponse({ course }, 201);
+      }
+      throw new Error(`Unexpected request: ${options?.method ?? "GET"} ${path}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<Dashboard user={{ email: "student@example.com" }} onLogout={vi.fn()} />);
+    await screen.findByText("You have not added any courses yet.");
+    fireEvent.change(screen.getByLabelText("Course name"), {
+      target: { value: "Software Engineering" },
+    });
+    fireEvent.change(screen.getByLabelText("Term"), { target: { value: "Fall 2026" } });
+    fireEvent.change(screen.getByLabelText("Credit hours"), { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add course" }));
+
+    expect(await screen.findByRole("heading", { name: "Software Engineering" })).toBeTruthy();
+    expect(screen.getByText("Based on 3 graded credit hours.")).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledWith("/api/courses", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Software Engineering",
+        term: "Fall 2026",
+        creditHours: 3,
+      }),
+    });
+  });
+
+  it("shows an error when a course cannot be created", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, options?: RequestInit) => {
+      if (String(input) === "/api/courses" && !options?.method) {
+        return jsonResponse({ courses: [], cumulativeGpa: null, gradedCreditHours: 0 });
+      }
+      if (String(input) === "/api/courses" && options?.method === "POST") {
+        return jsonResponse({ error: "Course input is invalid." }, 400);
+      }
+      throw new Error("Unexpected request");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<Dashboard user={{ email: "student@example.com" }} onLogout={vi.fn()} />);
+    await screen.findByText("You have not added any courses yet.");
+    fireEvent.change(screen.getByLabelText("Course name"), { target: { value: "Course" } });
+    fireEvent.change(screen.getByLabelText("Term"), { target: { value: "Fall 2026" } });
+    fireEvent.change(screen.getByLabelText("Credit hours"), { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add course" }));
+
+    expect(await screen.findByRole("alert")).toHaveProperty(
+      "textContent",
+      "Course input is invalid.",
+    );
+  });
+
+  it("shows an error when a selected course cannot be loaded", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input) === "/api/courses") {
+        return jsonResponse({ courses: [course], cumulativeGpa: 3, gradedCreditHours: 3 });
+      }
+      if (String(input) === `/api/courses/${courseId}`) {
+        return jsonResponse({ error: "Course is unavailable." }, 500);
+      }
+      throw new Error("Unexpected request");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<Dashboard user={{ email: "student@example.com" }} onLogout={vi.fn()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Manage" }));
+
+    expect(await screen.findByRole("alert")).toHaveProperty(
+      "textContent",
+      "Course is unavailable.",
+    );
+  });
+
+  it("honors cancellation and then deletes a confirmed course", async () => {
+    let deleted = false;
+    const confirmMock = vi
+      .spyOn(window, "confirm")
+      .mockReturnValueOnce(false)
+      .mockReturnValueOnce(true);
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, options?: RequestInit) => {
+      const path = String(input);
+      if (path === "/api/courses" && !options?.method) {
+        return jsonResponse({
+          courses: deleted ? [] : [course],
+          cumulativeGpa: deleted ? null : 3,
+          gradedCreditHours: deleted ? 0 : 3,
+        });
+      }
+      if (path === `/api/courses/${courseId}` && options?.method === "DELETE") {
+        deleted = true;
+        return jsonResponse({}, 204);
+      }
+      throw new Error(`Unexpected request: ${options?.method ?? "GET"} ${path}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<Dashboard user={{ email: "student@example.com" }} onLogout={vi.fn()} />);
+    const deleteButton = await screen.findByRole("button", { name: "Delete" });
+    fireEvent.click(deleteButton);
+    expect(screen.getByRole("heading", { name: "Software Engineering" })).toBeTruthy();
+    expect(fetchMock.mock.calls.some(([, options]) => options?.method === "DELETE")).toBe(false);
+
+    fireEvent.click(deleteButton);
+    expect(await screen.findByText("You have not added any courses yet.")).toBeTruthy();
+    expect(confirmMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("edits and deletes an assignment", async () => {
+    const confirmMock = vi.spyOn(window, "confirm").mockReturnValue(true);
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, options?: RequestInit) => {
+      const path = String(input);
+      if (path === "/api/courses" && !options?.method) {
+        return jsonResponse({ courses: [course], cumulativeGpa: 3, gradedCreditHours: 3 });
+      }
+      if (path === `/api/courses/${courseId}` && !options?.method) {
+        return jsonResponse({ course });
+      }
+      if (path === "/api/assignments/assignment-1" && options?.method === "PATCH") {
+        return jsonResponse({ assignment: course.categories[0]?.assignments[0] });
+      }
+      if (path === "/api/assignments/assignment-1" && options?.method === "DELETE") {
+        return jsonResponse({}, 204);
+      }
+      throw new Error(`Unexpected request: ${options?.method ?? "GET"} ${path}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<Dashboard user={{ email: "student@example.com" }} onLogout={vi.fn()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Manage" }));
+    await screen.findByText("Homework 1");
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    const editForm = screen.getAllByLabelText("Assignment name")[0]?.closest("form");
+    if (!editForm) {
+      throw new Error("Assignment edit form was not rendered.");
+    }
+    fireEvent.change(within(editForm).getByLabelText("Assignment name"), {
+      target: { value: "Updated homework" },
+    });
+    fireEvent.change(within(editForm).getByLabelText("Points earned"), {
+      target: { value: "9" },
+    });
+    fireEvent.click(within(editForm).getByRole("button", { name: "Save" }));
+
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([, options]) => options?.method === "PATCH")).toBe(true),
+    );
+    expect(fetchMock).toHaveBeenCalledWith("/api/assignments/assignment-1", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Updated homework",
+        earnedPoints: 9,
+        possiblePoints: 10,
+      }),
+    });
+
+    const assignmentCard = (await screen.findByText("Homework 1")).closest("article");
+    if (!assignmentCard) {
+      throw new Error("Assignment card was not rendered.");
+    }
+    fireEvent.click(within(assignmentCard).getByRole("button", { name: "Delete" }));
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([, options]) => options?.method === "DELETE")).toBe(true),
+    );
+    expect(confirmMock).toHaveBeenCalled();
   });
 });
