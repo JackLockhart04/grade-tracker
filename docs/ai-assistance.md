@@ -6,8 +6,6 @@
 
 **Tool:** OpenAI Codex
 
-**Human requester:** Jack Lockhart
-
 ### Request
 
 The AI was asked to implement all of US-06 on a branch using the simplest acceptable design, perform necessary verification, create appropriate commits, and push the branch.
