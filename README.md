@@ -192,6 +192,17 @@ All assignment routes require an authenticated session and only expose assignmen
 
 Assignment names are required. Earned points must be zero or greater, possible points must be greater than zero, and both accept up to two decimal places. Earned points may exceed possible points for extra credit. Deleting a category or course also deletes all assignments beneath it.
 
+## Sharing API
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| `GET` | `/api/shares` | Report whether the signed-in student has an active sharing link |
+| `POST` | `/api/shares` | Create or replace the sharing link and return its token once |
+| `DELETE` | `/api/shares` | Revoke the sharing link |
+| `GET` | `/api/shared/:token` | Guest view (no login): read-only GPA and course averages for the link's student |
+
+The `/api/shares` routes require an authenticated session. `GET /api/shared/:token` does not: the secret token is the permission. The server hashes the token with SHA-256, looks up the stored hash, and returns `404` if the link is unknown, malformed, or revoked. The response contains only a masked email (for example `d***@example.com`), the cumulative GPA, graded credit hours, and each course's name, term, credit hours, current average, and letter grade. It never includes IDs, assignments, or the token hash. No other method exists on this path, so a guest cannot change data. The React app shows this summary when it is opened at `<origin>/#/share/<token>`.
+
 ## Grade calculations
 
 Grade values are calculated when course data is requested; they are not stored separately in the database.
