@@ -1,0 +1,47 @@
+# Milestone 3 Metrics
+
+This document records the required Milestone 3 coverage trend, code-quality indicator, and deployment frequency. Add a dated row after meaningful testing or deployment changes instead of replacing earlier measurements.
+
+## Baseline
+
+Baseline date: November 29, 2026
+
+| Metric | Baseline | Target or interpretation | Command or source |
+|--------|----------|--------------------------|-------------------|
+| Client line coverage | 45.56% (108/237) | At least 70% by v1.0 | `npm run test:coverage` |
+| Server line coverage | 44.28% (213/481) | At least 70% by v1.0 | `npm run test:coverage` |
+| Grade-calculation line coverage | 98.18% | At least 90%; target met | `npm run test:coverage` |
+| Code-quality indicator | 0 ESLint errors | Keep at zero on every pull request | `npm run lint` |
+| Automated tests | 65 passing (17 client, 48 server) | All tests must pass | `npm test` |
+| Production build | Passing | Must pass on every pull request | `npm run build` |
+| Deployment frequency | 0 public deployments | Record each successful public deployment | CD provider and GitHub Actions history |
+
+## Coverage trend
+
+| Date | Version or commit | Client lines | Server lines | Calculation lines | Notes |
+|------|-------------------|--------------|--------------|-------------------|-------|
+| 2026-11-29 | Milestone 3 baseline | 45.56% | 44.28% | 98.18% | Existing Milestone 2 suites; sharing and broader CRUD/UI tests remain to be added. |
+
+## Code-quality trend
+
+ESLint errors are the selected code-quality indicator because the CI workflow measures them consistently on every pull request and blocks a merge when linting fails.
+
+| Date | Version or commit | ESLint errors | Result | Notes |
+|------|-------------------|---------------|--------|-------|
+| 2026-11-29 | Milestone 3 baseline | 0 | Pass | Root lint command covers client, server, Prisma, and repository scripts. |
+
+## Deployment frequency
+
+Count a deployment when the CD pipeline successfully publishes a new application version to the public environment. Local runs and preview servers do not count.
+
+| Date | Version or commit | Environment | Result | Evidence |
+|------|-------------------|-------------|--------|----------|
+| 2026-11-29 | Milestone 3 baseline | Public production | Not deployed | No public deployment exists yet. |
+
+## Collection procedure
+
+1. Run `npm run test:coverage` after each major testing change and append the three line-coverage values.
+2. Use the CI result for `npm run lint` and record any change from zero errors.
+3. Record each successful production deployment with its date, exact commit or tag, environment, result, and workflow or provider link.
+4. Preserve failed results when they explain a later improvement; do not overwrite earlier rows.
+
