@@ -18,6 +18,7 @@ All notable changes to Grade Tracker are documented here. This project follows a
 - Auth rate-limit and security-header tests, a `scripts/security-evidence.mjs` check script, and recorded before-and-after evidence under `docs/evidence/milestone-2/`.
 - A threat model, OWASP Top 10 review, and verification steps in `docs/security.md`.
 - Authenticated controls to create, replace, copy, and revoke a secret sharing link while storing only its SHA-256 token hash.
+- Guest viewing (US-07): an unauthenticated, read-only `GET /api/shared/:token` and a guest page at `#/share/<token>` showing the student's masked email, cumulative GPA, and course averages; revoked or invalid links show a friendly message.
 - Server and client tests for sharing-link status, token storage, ownership, creation, and revocation.
 
 ### Changed

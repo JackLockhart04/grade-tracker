@@ -225,7 +225,14 @@ The updated Software Engineering calculation is:
 5. Select **Revoke sharing** and confirm sharing returns to the inactive state.
 6. Optionally inspect `share_links` in PostgreSQL and confirm it contains a 64-character token hash, never the token shown in the browser.
 
-The guest summary reached by the link is implemented and verified separately in US-07.
+### Guest view of a sharing link (US-07)
+
+1. Create a sharing link as above and copy it.
+2. Open it in a private/incognito window (no session). Confirm the **Shared grade summary** page shows a masked email such as `d***@example.com`, the cumulative GPA, and a table of courses with term, credit hours, current average, and letter grade, with no buttons or form fields.
+3. In that private window, open `/api/courses` and confirm it returns `401`. The link only grants the summary.
+4. Back in the student's window, select **Revoke sharing**, then reload the guest window. Confirm it says the link is invalid or has been revoked.
+
+With curl, `curl -i <origin>/api/shared/<token>` with no cookies returns the JSON summary while the link is active and `404` after it is revoked; `POST`, `PATCH`, or `DELETE` to the same path never changes data.
 
 ## 10. Verify the security control
 
@@ -287,6 +294,7 @@ Normal shutdown preserves the local demonstration data. Database reset instructi
 - [ ] Clearing, leaving, refreshing, or changing real course data discards the projection.
 - [ ] A student can create, replace, copy, and revoke a secret sharing link.
 - [ ] Only a token hash is stored, and reopening the sharing panel does not reveal the token.
+- [ ] A guest link shows the read-only summary without logging in and stops working after revoke.
 - [ ] The eleventh login attempt returns `429` and `/api/health` carries the security headers.
 - [ ] A second user cannot see the first user's data.
 - [ ] Data persists after restarting the application.
