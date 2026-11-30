@@ -1,14 +1,37 @@
-# Milestone 2 Team Contributions
+# Team Contributions
 
-This file records each team member's contributions to the Milestone 2 submission. The Milestone 1 statements are in the Milestone 1 report.
+This file records each team member's contributions to the Milestone 3 and Milestone 2 submissions. The Milestone 1 statements are in the Milestone 1 report.
 
-## Jack Lockhart
+## Milestone 3
+
+### Jack Lockhart
+
+- Added the ESLint configuration for the client, server, Prisma, and repository scripts (PR #9).
+- Added the GitHub Actions CI workflow that runs lint, tests, and the build on every pull request and on `main` (PR #10).
+- Added the pull request template (PR #11).
+- Wrote the risk register and the metrics baseline (PR #12).
+- Expanded the client and server tests, raising line coverage from about 45% to about 76% in both workspaces (PR #13).
+- Applied the nonbreaking dependency audit fixes and documented the remaining Prisma advisories (PR #14).
+- Built US-06 sharing-link management: the migration, API, dashboard controls, and tests (PR #15).
+- Merged the deployment pull request (PR #16).
+
+### Emanuel Melvin
+
+- Made the app deployable as one service: Express serves the client build, plus the `Dockerfile`, `render.yaml`, README deployment section, and tests (PR #16).
+- Created the Render web service and database, and seeded the demo account on the live site.
+- Checked the live site after deployment (`/api/health`, `/api/ready`, and the demo login).
+- Built US-07 guest viewing (pull request in progress). <!-- UPDATE AFTER US-07 MERGE -->
+- Wrote the Milestone 3 report, the maintenance plan, the retrospective, and the remaining Milestone 3 documentation, and collected the evidence.
+
+## Milestone 2
+
+### Jack Lockhart
 
 - Set up the Milestone 2 baseline: the milestone overview, changelog, backlog acceptance criteria, and the coverage tooling for both workspaces (PR #5).
 - Built the US-05 What-If calculator end to end: the calculation function, the route, the React section, and the styles, with its client and server tests (PR #6).
 - Updated the use-case, API, component-design, analysis-model, and verification documents for the What-If feature.
 
-## Emanuel Melvin
+### Emanuel Melvin
 
 - Added the login and registration rate limiting and the HTTP security headers with their tests (PR #7).
 - Wrote the threat model and OWASP Top 10 review in [security.md](security.md) and produced the before-and-after security evidence in `docs/evidence/milestone-2/`.
