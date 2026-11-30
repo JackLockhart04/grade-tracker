@@ -54,6 +54,9 @@ type ApiResponse = {
   cumulativeGpa?: number | null;
   gradedCreditHours?: number;
   projection?: WhatIfProjection;
+  active?: boolean;
+  createdAt?: string | null;
+  token?: string;
   error?: string;
 };
 
@@ -726,6 +729,11 @@ export function Dashboard({ user, onLogout }: { user: User; onLogout: () => Prom
   const [gradedCreditHours, setGradedCreditHours] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showSharing, setShowSharing] = useState(false);
+  const [sharingActive, setSharingActive] = useState(false);
+  const [shareUrl, setShareUrl] = useState("");
+  const [sharingLoading, setSharingLoading] = useState(false);
+  const [sharingError, setSharingError] = useState("");
 
   async function loadCourses() {
     const body = await apiRequest("/api/courses");
@@ -797,6 +805,70 @@ export function Dashboard({ user, onLogout }: { user: User; onLogout: () => Prom
     }
   }
 
+  async function openSharing() {
+    if (showSharing) {
+      setShowSharing(false);
+      return;
+    }
+
+    setShowSharing(true);
+    setSharingLoading(true);
+    setSharingError("");
+    try {
+      const body = await apiRequest("/api/shares");
+      setSharingActive(Boolean(body.active));
+    } catch (requestError) {
+      setSharingError(
+        requestError instanceof Error ? requestError.message : "Unable to load sharing status.",
+      );
+    } finally {
+      setSharingLoading(false);
+    }
+  }
+
+  async function generateShareLink() {
+    setSharingLoading(true);
+    setSharingError("");
+    try {
+      const body = await apiRequest("/api/shares", { method: "POST" });
+      if (!body.token) {
+        throw new Error("The server did not return a sharing link.");
+      }
+      setSharingActive(true);
+      setShareUrl(`${window.location.origin}/#/share/${body.token}`);
+    } catch (requestError) {
+      setSharingError(
+        requestError instanceof Error ? requestError.message : "Unable to create sharing link.",
+      );
+    } finally {
+      setSharingLoading(false);
+    }
+  }
+
+  async function copyShareLink() {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      setSharingError("Unable to copy automatically. Select and copy the link instead.");
+    }
+  }
+
+  async function revokeShareLink() {
+    setSharingLoading(true);
+    setSharingError("");
+    try {
+      await apiRequest("/api/shares", { method: "DELETE" });
+      setSharingActive(false);
+      setShareUrl("");
+    } catch (requestError) {
+      setSharingError(
+        requestError instanceof Error ? requestError.message : "Unable to revoke sharing link.",
+      );
+    } finally {
+      setSharingLoading(false);
+    }
+  }
+
   return (
     <main className="dashboard-shell">
       <header className="dashboard-header">
@@ -805,8 +877,57 @@ export function Dashboard({ user, onLogout }: { user: User; onLogout: () => Prom
           <h1>Courses</h1>
           <p className="muted">Signed in as {user.email}</p>
         </div>
-        <button type="button" onClick={onLogout}>Log out</button>
+        <div className="row-actions">
+          <button type="button" className="secondary-button" onClick={openSharing}>
+            {showSharing ? "Close sharing" : "Share access"}
+          </button>
+          <button type="button" onClick={onLogout}>Log out</button>
+        </div>
       </header>
+
+      {showSharing && (
+        <section className="dashboard-panel sharing-panel" aria-labelledby="sharing-heading">
+          <h2 id="sharing-heading">Share read-only access</h2>
+          {sharingLoading ? (
+            <p className="muted">Updating sharing...</p>
+          ) : (
+            <>
+              <p>
+                {sharingActive
+                  ? "Sharing is active. Creating a new link invalidates the previous link."
+                  : "Create a secret link for an advisor or parent. Anyone with the link can use it."}
+              </p>
+              {sharingActive && !shareUrl && (
+                <p className="muted">
+                  The current secret cannot be displayed again. Replace the link to get a new copy.
+                </p>
+              )}
+              {shareUrl && (
+                <label>
+                  Sharing link
+                  <input value={shareUrl} readOnly onFocus={(event) => event.currentTarget.select()} />
+                </label>
+              )}
+              <div className="row-actions">
+                <button type="button" onClick={generateShareLink}>
+                  {sharingActive ? "Replace sharing link" : "Create sharing link"}
+                </button>
+                {shareUrl && (
+                  <button type="button" className="secondary-button" onClick={copyShareLink}>
+                    Copy link
+                  </button>
+                )}
+                {sharingActive && (
+                  <button type="button" className="danger-button" onClick={revokeShareLink}>
+                    Revoke sharing
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+          {sharingError && <p className="error" role="alert">{sharingError}</p>}
+        </section>
+      )}
 
       {selectedCourse ? (
         <CourseDetail

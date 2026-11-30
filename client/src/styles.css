@@ -345,6 +345,19 @@ body {
   color: #263650;
 }
 
+.sharing-panel {
+  margin-bottom: 1.5rem;
+}
+
+.sharing-panel h2 {
+  margin-top: 0;
+}
+
+.sharing-panel label {
+  display: block;
+  margin-top: 1rem;
+}
+
 .weight-summary {
   margin: 1.5rem 0;
   padding: 0.9rem;
