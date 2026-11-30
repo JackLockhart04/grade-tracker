@@ -5,3 +5,4 @@ server/dist/
 server/src/generated/prisma/
 coverage/
 *.tsbuildinfo
+.DS_Store

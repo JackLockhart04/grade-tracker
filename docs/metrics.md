@@ -46,15 +46,16 @@ Count a deployment when the CD pipeline successfully publishes a new application
 | 2026-11-30 | PR #16 merge (`d8c71b5`) | Public production (Render, <https://grade-tracker-4cgo.onrender.com>) | Live | First public deployment. Render deploy list shows 1 successful deploy (status `live`, started manually when the service was created, finished 20:09 UTC). `/api/health` returns 200 and `/api/ready` returns ready. |
 | 2026-11-30 | PR #18 merge (`d6bf469`) | Public production | Live | Includes US-07. Started through the Render API because Render's own auto-deploy did not fire (Render's GitHub connection cannot see the team repository). |
 | 2026-11-30 | PR #20 merge (`f18215d`) | Public production | Live | Started with the Render deploy hook. After this, the `RENDER_DEPLOY_HOOK_URL` secret was added so the CI `deploy` job runs the hook automatically after the checks pass on `main`. |
-| 2026-11-30 | This change | Public production | Live | First deploy started automatically by the CI `deploy` job after a merge to `main`. |
+| 2026-11-30 | PR #21 merge (`1fc283f`) | Public production | Live | Started with the deploy hook by hand. The CI `deploy` job ran but the hook secret held a Google redirect link instead of the Render link, so no deploy started from CI. |
+| 2026-11-30 | v1.0 (`milestone-3`) | Public production | Live | Started with the deploy hook by hand after CI passed on `main`. |
 
 ## Dependency audit trend
 
 | Date | Version or commit | Findings | Result | Notes |
 |------|-------------------|----------|--------|-------|
 | 2026-11-29 | Milestone 3 baseline | 13 (5 moderate, 6 high, 2 critical) | Fail | Initial `npm audit` result. |
-| 2026-11-30 | Nonbreaking dependency updates | 3 high | Residual risk accepted | No critical or moderate findings remain. The remaining Prisma development-tool advisories require a breaking downgrade; see the risk register. |
-| 2026-11-30 | PR #16 Render deployment (`d8c71b5`) | 3 high | Residual risk accepted | Unchanged; the same Prisma development-tool advisories remain. |
+| 2026-11-30 | Nonbreaking dependency updates | 3 high | Residual risk accepted | No critical or moderate findings remain. The remaining Prisma advisories require a breaking downgrade; see the risk register. |
+| 2026-11-30 | PR #16 Render deployment (`d8c71b5`) | 3 high | Residual risk accepted | Unchanged; the same Prisma advisories remain. |
 
 ## Collection procedure
 
