@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./Dashboard", () => ({
@@ -16,6 +16,10 @@ vi.mock("./Dashboard", () => ({
       </button>
     </main>
   ),
+}));
+
+vi.mock("./GuestSummary", () => ({
+  GuestSummary: ({ token }: { token: string }) => <p>Guest summary for {token}</p>,
 }));
 
 import App from "./App";
@@ -44,6 +48,7 @@ function enterCredentials(email = user.email, password = "valid-password-123") {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  window.location.hash = "";
 });
 
 describe("App authentication", () => {
@@ -182,3 +187,29 @@ describe("App authentication", () => {
   });
 });
 
+
+describe("App guest links", () => {
+  it("shows the guest summary for a sharing link instead of the login form", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse({}, 401)));
+    window.location.hash = "#/share/abc123";
+
+    render(<App />);
+
+    expect(await screen.findByText("Guest summary for abc123")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Log in" })).toBeNull();
+  });
+
+  it("switches to the guest summary when the hash changes", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse({}, 401)));
+
+    render(<App />);
+    await screen.findByRole("heading", { name: "Log in" });
+
+    act(() => {
+      window.location.hash = "#/share/xyz789";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+
+    expect(await screen.findByText("Guest summary for xyz789")).toBeTruthy();
+  });
+});
