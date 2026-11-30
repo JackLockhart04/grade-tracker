@@ -20,7 +20,9 @@ This file records each team member's contributions to the Milestone 3 and Milest
 - Made the app deployable as one service: Express serves the client build, plus the `Dockerfile`, `render.yaml`, README deployment section, and tests (PR #16).
 - Created the Render web service and database, and seeded the demo account on the live site.
 - Checked the live site after deployment (`/api/health`, `/api/ready`, and the demo login).
-- Built US-07 guest viewing (pull request in progress). <!-- UPDATE AFTER US-07 MERGE -->
+- Built US-07 guest viewing: the read-only `GET /api/shared/:token` route, the guest summary page, and their tests (PR #17).
+- Added the `deploy` job to the CI workflow that calls the Render deploy hook after the checks pass on `main` (PR #19).
+- Fixed the README and verification guide for the final release and wrote the Milestone 3 report.
 - Wrote the Milestone 3 report, the maintenance plan, the retrospective, and the remaining Milestone 3 documentation, and collected the evidence.
 
 ## Milestone 2

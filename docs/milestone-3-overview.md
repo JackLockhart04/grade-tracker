@@ -23,7 +23,7 @@ Milestone 3 finishes Grade Tracker as a v1.0 release. The app must be deployed a
 - Nonbreaking dependency audit fixes (PR #14). **Completed**, with 3 accepted Prisma advisories.
 - US-06: student sharing-link management (PR #15). **Completed.**
 - Public deployment on Render with Docker (PR #16). **Completed.**
-- US-07: read-only guest view reached through a sharing link. **In progress.** <!-- UPDATE AFTER US-07 MERGE -->
+- US-07: read-only guest view reached through a sharing link. **Completed** (PR #17).
 
 ## Definition of Done
 
