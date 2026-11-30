@@ -349,6 +349,66 @@ describe("What-If calculator", () => {
   });
 });
 
+describe("sharing controls", () => {
+  function renderDashboardWithSharing(active: boolean) {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, options?: RequestInit) => {
+      const path = String(input);
+      if (path === "/api/courses" && !options?.method) {
+        return jsonResponse({ courses: [], cumulativeGpa: null, gradedCreditHours: 0 });
+      }
+      if (path === "/api/shares" && !options?.method) {
+        return jsonResponse({ active, createdAt: active ? "2026-11-30T12:00:00.000Z" : null });
+      }
+      if (path === "/api/shares" && options?.method === "POST") {
+        return jsonResponse({ active: true, token: "new-secret-token" }, 201);
+      }
+      if (path === "/api/shares" && options?.method === "DELETE") {
+        return jsonResponse({}, 204);
+      }
+      throw new Error(`Unexpected request: ${options?.method ?? "GET"} ${path}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <Dashboard
+        user={{ email: "student@example.com" }}
+        onLogout={vi.fn(async () => undefined)}
+      />,
+    );
+
+    return fetchMock;
+  }
+
+  it("creates and displays a new secret sharing link", async () => {
+    const copyMock = vi.fn(async () => undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText: copyMock } });
+    const fetchMock = renderDashboardWithSharing(false);
+
+    fireEvent.click(screen.getByRole("button", { name: "Share access" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Create sharing link" }));
+
+    const link = await screen.findByLabelText("Sharing link");
+    expect(link).toHaveProperty(
+      "value",
+      `${window.location.origin}/#/share/new-secret-token`,
+    );
+    expect(fetchMock).toHaveBeenCalledWith("/api/shares", { method: "POST" });
+    expect(screen.getByRole("button", { name: "Replace sharing link" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+    expect(copyMock).toHaveBeenCalledWith(`${window.location.origin}/#/share/new-secret-token`);
+  });
+
+  it("revokes an existing sharing link", async () => {
+    const fetchMock = renderDashboardWithSharing(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Share access" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Revoke sharing" }));
+
+    expect(await screen.findByRole("button", { name: "Create sharing link" })).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledWith("/api/shares", { method: "DELETE" });
+  });
+});
+
 describe("course management", () => {
   it("creates a course and refreshes the course list", async () => {
     let listRequests = 0;

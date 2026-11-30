@@ -6,6 +6,7 @@
 erDiagram
     USER ||--o{ COURSE : owns
     USER ||--o{ SESSION : authenticates
+    USER ||--o| SHARE_LINK : creates
     COURSE ||--o{ CATEGORY : contains
     CATEGORY ||--o{ ASSIGNMENT : contains
 
@@ -19,6 +20,12 @@ erDiagram
         varchar sid PK
         json sess
         datetime expire
+    }
+    SHARE_LINK {
+        uuid share_link_id PK
+        uuid user_id FK,UK
+        varchar token_hash UK
+        datetime created_at
     }
     COURSE {
         uuid course_id PK
@@ -54,11 +61,12 @@ erDiagram
 |--------|----------------|----------------------|
 | User | Owns all private academic data | Email is unique; password is stored only as an Argon2id hash |
 | Session | Connects a browser cookie to authenticated server state | Expires after the configured lifetime; regenerated at authentication |
+| ShareLink | Enables revocable secret-link sharing | At most one per user; stores only a SHA-256 hash of a 32-byte random token |
 | Course | Groups one class, term, credit hours, and categories | Belongs to one user; credit hours are 0.5-30 |
 | Category | Defines a weighted grading division | Belongs to one course; weight is greater than 0 and at most 100; course total cannot exceed 100 |
 | Assignment | Stores one actual grade | Belongs to one category; earned points are non-negative; possible points are positive |
 
-Course deletion cascades to categories and assignments. Category deletion cascades to assignments. Ownership is derived from `Assignment -> Category -> Course -> User`, so assignment records do not duplicate a user ID. The session-to-user association is logical: the user ID is stored inside session JSON rather than through a database foreign key.
+Course deletion cascades to categories and assignments. Category deletion cascades to assignments. User deletion cascades to the user's share link. Ownership is derived from `Assignment -> Category -> Course -> User`, so assignment records do not duplicate a user ID. The session-to-user association is logical: the user ID is stored inside session JSON rather than through a database foreign key.
 
 ## Derived values
 

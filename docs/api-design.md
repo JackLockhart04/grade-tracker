@@ -77,6 +77,18 @@ Login and registration are rate limited per client IP (10 requests per 15 minute
 
 `POST /api/auth/logout` destroys the session and returns `204`.
 
+## Sharing
+
+All sharing-management routes require authentication. Each student can have one active link. Creating a link replaces any existing link, and the usable token is returned only in that creation response. PostgreSQL stores only its SHA-256 hash.
+
+| Method | Route | Success |
+|--------|-------|---------|
+| `GET` | `/api/shares` | `200 { "active": boolean, "createdAt": string \| null }` |
+| `POST` | `/api/shares` | `201 { "active": true, "createdAt": string, "token": string }` |
+| `DELETE` | `/api/shares` | `204` |
+
+The client constructs the complete secret URL from the returned token. A token cannot be recovered after the creation response; the student must replace the link to obtain a new copy. Guest use of the token is defined by US-07.
+
 ## Courses
 
 All routes below require authentication.

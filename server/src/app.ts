@@ -7,6 +7,7 @@ import { createSessionMiddleware } from "./auth/session.js";
 import { environment } from "./config/environment.js";
 import { createCourseRouter } from "./courses/router.js";
 import { checkDatabase as defaultCheckDatabase } from "./database/readiness.js";
+import { createShareRouter } from "./sharing/router.js";
 
 type AppDependencies = {
   checkDatabase?: () => Promise<void>;
@@ -70,6 +71,7 @@ export function createApp({
   app.use("/api/auth", createAuthRouter());
   app.use("/api", requireAuthentication, createCourseRouter());
   app.use("/api", requireAuthentication, createAssignmentRouter());
+  app.use("/api", requireAuthentication, createShareRouter());
 
   app.use(handleApplicationError);
 

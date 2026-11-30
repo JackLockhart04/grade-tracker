@@ -13,8 +13,19 @@ model User {
   passwordHash String   @map("password_hash") @db.VarChar(255)
   createdAt    DateTime @default(now()) @map("created_at")
   courses      Course[]
+  shareLink    ShareLink?
 
   @@map("users")
+}
+
+model ShareLink {
+  id        String   @id @default(uuid()) @map("share_link_id") @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  tokenHash String   @unique @map("token_hash") @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("share_links")
 }
 
 model Course {

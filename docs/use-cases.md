@@ -1,6 +1,6 @@
 # Grade Tracker Use Cases
 
-These use cases cover the working stories US-01 through US-05. The primary actor is a student. Guest access remains reserved for Milestone 2.
+These use cases cover the working stories US-01 through US-06. The primary actor is a student. Guest viewing is defined separately by US-07.
 
 ## UC-01: Register, sign in, and sign out
 
@@ -158,3 +158,32 @@ These use cases cover the working stories US-01 through US-05. The primary actor
 
 - No hypothetical assignment is created, updated, or otherwise persisted.
 - Refreshing or revisiting the course shows only saved grades.
+
+## UC-06: Manage a secret sharing link
+
+**Related story:** US-06
+
+**Goal:** Create or revoke a secret link that will provide read-only access without requiring a guest account.
+
+**Preconditions:** The student is authenticated.
+
+### Main flow
+
+1. The student opens the sharing panel from the dashboard.
+2. The client requests the current sharing status from `GET /api/shares`.
+3. The student creates a link with `POST /api/shares`.
+4. The server generates 32 cryptographically random bytes, stores only the SHA-256 token hash, and returns the usable token once.
+5. The client displays a complete link that the student can copy.
+6. The student may replace the link, immediately invalidating the previous token, or revoke sharing with `DELETE /api/shares`.
+
+### Rules and alternatives
+
+- Each student has at most one active sharing link.
+- The database never stores the usable token.
+- Returning to the dashboard shows whether sharing is active but cannot redisplay the secret.
+- Every management operation is scoped to the authenticated student's user ID.
+
+### Postconditions
+
+- Creating or replacing sharing leaves exactly one stored token hash for the student.
+- Revoking sharing removes that student's link record.
