@@ -2,7 +2,7 @@
 
 All notable changes to Grade Tracker are documented here. This project follows a simplified [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) structure.
 
-## [Unreleased] - Milestone 2
+## [Unreleased] - Milestone 3
 
 ### Added
 
@@ -15,8 +15,8 @@ All notable changes to Grade Tracker are documented here. This project follows a
 - Helmet security headers on every API response.
 - Auth rate-limit and security-header tests, a `scripts/security-evidence.mjs` check script, and recorded before-and-after evidence under `docs/evidence/milestone-2/`.
 - A threat model, OWASP Top 10 review, and verification steps in `docs/security.md`.
-
-Read-only guest sharing remains planned Milestone 2 work.
+- Authenticated controls to create, replace, copy, and revoke a secret sharing link while storing only its SHA-256 token hash.
+- Server and client tests for sharing-link status, token storage, ownership, creation, and revocation.
 
 ### Changed
 

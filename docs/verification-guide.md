@@ -1,6 +1,6 @@
 # Grade Tracker Setup and Verification Guide
 
-This guide gives a teaching assistant or teammate a repeatable way to run and verify the current application, including the Milestone 1 workflow and the US-05 What-If calculator. The full check below creates its data through the interface. For a quick look, `npm run db:seed` loads `demo@example.com` (password `DemoAccount2026!`) with the same three courses already entered; that account should show Software Engineering at 86.25% (B), Databases at 110.00% (A), History with no grade, and a cumulative GPA of 3.25.
+This guide gives a teaching assistant or teammate a repeatable way to run and verify the current application, including the original workflow, the US-05 What-If calculator, and US-06 sharing-link management. The full check below creates its data through the interface. For a quick look, `npm run db:seed` loads `demo@example.com` (password `DemoAccount2026!`) with the same three courses already entered; that account should show Software Engineering at 86.25% (B), Databases at 110.00% (A), History with no grade, and a cumulative GPA of 3.25.
 
 ## 1. Required software
 
@@ -70,8 +70,8 @@ npm run test:coverage
 Expected results:
 
 - The React client and Express server compile successfully.
-- The server health/readiness, security-header, malformed-JSON, calculation, authentication rate-limit, and What-If route suites pass all 48 tests.
-- The client What-If interface suite passes all 17 tests, including stale-response handling and non-persistence behavior.
+- The server suites pass all 96 tests, including sharing-link authentication, hashing, status, and revocation checks.
+- The client suites pass all 32 tests, including sharing controls and What-If stale-response and non-persistence behavior.
 - Coverage reports are written to ignored `client/coverage` and `server/coverage` folders, and `server/src/grades/calculations.ts` reports at least 90% line coverage.
 
 ## 4. Start and verify the services
@@ -216,7 +216,18 @@ The updated Software Engineering calculation is:
 8. Change a real assignment or category and confirm any displayed projection is cleared.
 9. Resize to a phone-width viewport and confirm the calculator fields and results stack without page-level horizontal scrolling.
 
-## 9. Verify the security control
+## 9. Verify sharing-link management
+
+1. From the dashboard, select **Share access** and confirm sharing is initially inactive.
+2. Select **Create sharing link** and confirm a complete secret URL appears.
+3. Copy the link, then close and reopen the sharing panel. Confirm the application reports that sharing is active without redisplaying the secret.
+4. Select **Replace sharing link** and confirm a different URL appears. The previous token is no longer stored.
+5. Select **Revoke sharing** and confirm sharing returns to the inactive state.
+6. Optionally inspect `share_links` in PostgreSQL and confirm it contains a 64-character token hash, never the token shown in the browser.
+
+The guest summary reached by the link is implemented and verified separately in US-07.
+
+## 10. Verify the security control
 
 The API limits each client IP to 10 login attempts and 10 registration attempts per 15 minutes and sends Helmet security headers on every response.
 
@@ -233,14 +244,14 @@ The API limits each client IP to 10 login attempts and 10 registration attempts 
 
 Registration and login each keep their own counter, so a blocked login does not block registration of a new account. The recorded before-and-after outputs are in `docs/evidence/milestone-2/`, and `docs/security.md` explains the threat model and the controls.
 
-## 10. Verify privacy between users
+## 11. Verify privacy between users
 
 1. Log out of the demonstration account.
 2. Register `ta.second@example.com` with a different valid password.
 3. Confirm the new account has an empty dashboard and cannot see the first account's courses.
 4. Log out and return to the first account to confirm its data remains unchanged.
 
-## 11. Verify persistence and responsive behavior
+## 12. Verify persistence and responsive behavior
 
 1. Stop `npm run dev` with `Ctrl+C`.
 2. Start it again with `npm run dev`.
@@ -251,7 +262,7 @@ Registration and login each keep their own counter, so a blocked login does not 
 
 Run and record the more complete Lighthouse, accessibility, zoom, and performance procedure in [quality-checks.md](quality-checks.md) against the final Milestone 2 commit.
 
-## 12. Stop the local environment
+## 13. Stop the local environment
 
 Stop the development servers with `Ctrl+C`, then stop PostgreSQL:
 
@@ -274,6 +285,8 @@ Normal shutdown preserves the local demonstration data. Database reset instructi
 - [ ] Cumulative GPA is weighted by graded credit hours.
 - [ ] A What-If score updates projected course grade and GPA without saving an assignment.
 - [ ] Clearing, leaving, refreshing, or changing real course data discards the projection.
+- [ ] A student can create, replace, copy, and revoke a secret sharing link.
+- [ ] Only a token hash is stored, and reopening the sharing panel does not reveal the token.
 - [ ] The eleventh login attempt returns `429` and `/api/health` carries the security headers.
 - [ ] A second user cannot see the first user's data.
 - [ ] Data persists after restarting the application.
