@@ -70,8 +70,8 @@ npm run test:coverage
 Expected results:
 
 - The React client and Express server compile successfully.
-- The server suites pass all 96 tests, including sharing-link authentication, hashing, status, and revocation checks.
-- The client suites pass all 32 tests, including sharing controls and What-If stale-response and non-persistence behavior.
+- The server suites pass all 109 tests, including guest-link, sharing-link authentication, hashing, status, and revocation checks.
+- The client suites pass all 39 tests, including the guest summary page, sharing controls and What-If stale-response and non-persistence behavior.
 - Coverage reports are written to ignored `client/coverage` and `server/coverage` folders, and `server/src/grades/calculations.ts` reports at least 90% line coverage.
 
 ## 4. Start and verify the services
@@ -267,7 +267,7 @@ Registration and login each keep their own counter, so a blocked login does not 
 5. Confirm forms and cards stack vertically and the grade-breakdown table scrolls horizontally.
 6. Use the keyboard to tab through forms and buttons; focus should remain visible and every input should have a readable label.
 
-Run and record the more complete Lighthouse, accessibility, zoom, and performance procedure in [quality-checks.md](quality-checks.md) against the final Milestone 2 commit.
+Run and record the more complete Lighthouse, accessibility, zoom, and performance procedure in [quality-checks.md](quality-checks.md) against the final Milestone 3 commit.
 
 ## 13. Stop the local environment
 

@@ -30,10 +30,9 @@ This looks back at Grade Tracker from Milestone 0 (September 2) to Milestone 3 (
 
 ## Each member's view
 
-- **Jack:** most of the feature and test work landed on him, often in one long session before a deadline. CI and the PR template helped, but they came late enough that most of the semester's code was never checked by them.
-- **Emanuel:** his work (security, QA, deployment, reports) depended on features being finished first, so it was squeezed into the end of each milestone. Deploying on the last day left no room to fix anything that went wrong.
+- **Jack:** most of the feature and test work happened in long sessions right before deadlines. CI and the PR template helped, but they came late, so most of the code from earlier in the semester was never checked by them.
+- **Emanuel:** "My parts (security, QA, deployment, and the reports) needed the features to be done first, so they got squeezed into the end of each milestone. Deploying on the last day meant the Render auto-deploy problem showed up on the last day too."
 
-Both members should read and approve this section before submission.
 
 ## Lessons learned
 

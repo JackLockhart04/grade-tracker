@@ -67,3 +67,35 @@ The AI was asked to make the app deployable on Render as one service: have Expre
 ### Review status
 
 Jack merged PR #16 on November 30, 2026. CI passed on the pull request and on `main`, the local Docker check passed, and after the first Render deploy `/api/health` and `/api/ready` succeeded on the live site. No formal GitHub review approval was recorded on the pull request.
+
+## US-07 guest view, CI deploy job, and final documents (PRs #17, #18, #19)
+
+**Date:** November 30, 2026
+
+**Tool:** Claude (Anthropic)
+
+### Request
+
+The AI was asked to build US-07 (a read-only guest page for sharing links) with tests, to add a CI step that deploys to Render after the checks pass on `main`, to draft the Milestone 3 documents (maintenance plan, retrospective, overview, and updates to this record, the risk register, metrics, and contributions), to collect the Milestone 3 evidence, and to help write the Milestone 3 report.
+
+### Accepted
+
+- One unauthenticated `GET /api/shared/:token` route that hashes the token the same way as US-06 and returns only a masked email, course averages and letter grades, and the GPA. Unknown or revoked links return 404.
+- A `GuestSummary` page shown for `#/share/<token>` links, with client and server tests.
+- A `deploy` job in `ci.yml` that runs only on pushes to `main`, waits for the checks job, and calls the Render deploy hook from a repository secret.
+- The new and updated documents and the report, after we checked the numbers in them against the repository, CI, and the live site.
+
+### Edited
+
+- The first drafts of the documents and the report were checked against the git history and the live site, and claims that were not true yet were fixed (for example, that Render deployed every commit on its own before the deploy hook was set up).
+- The retrospective was edited so each member's view matches what that member actually said.
+
+### Rejected or deferred
+
+- A guest page that also shows individual assignments was not built, because US-07 only asks for the GPA and course averages.
+- Showing the full student email on the guest page was rejected; it is masked.
+- US-08 (custom grade scales) and US-09 (export) stay in the backlog.
+
+### Review status
+
+Jack merged PRs #17, #18, and #19 on November 30, 2026, after CI passed on each. The guest link, revoke, and invalid-link cases were then checked on the live site.

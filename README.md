@@ -2,13 +2,16 @@
 
 CS 415-001 Software Design & Development, Fall 2026, University of Alabama.
 
-A web app for students to enter their assignment grades, set category weights for each class, see their class averages and GPA update automatically, and preview the effect of one hypothetical assignment. Read-only access for a parent or advisor remains planned.
+A web app for students to enter their assignment grades, set category weights for each class, see their class averages and GPA update automatically, preview the effect of one hypothetical assignment, and share a read-only summary with a parent or advisor through a secret link.
 
 **Team:** Jack Lockhart (jrlockhart2@crimson.ua.edu), Emanuel Melvin (emmelvin1@crimson.ua.edu)
 
 ## Status
 
-Milestone 2 in progress. The application includes the Milestone 1 working MVP plus the non-persistent What-If calculator (US-05). The submitted Milestone 1 version is tagged `milestone-1`; guest sharing remains planned for Milestone 2.
+Milestone 3 (v1.0), tagged `milestone-3`. US-01 through US-07 are done: accounts, courses and weighted categories, assignments, automatic averages and GPA, the What-If calculator, revocable sharing links, and the read-only guest view. US-08 and US-09 stay in the backlog.
+
+- Live app: https://grade-tracker-4cgo.onrender.com (free Render plan, so the first load after 15 idle minutes takes about a minute)
+- Demo account (live and after `npm run db:seed` locally): `demo@example.com` / `DemoAccount2026!`
 
 ## Technology stack
 
@@ -139,7 +142,7 @@ npm start
 npm run preview
 ```
 
-`npm run test:coverage` runs the workspace test suites with Vitest's V8 coverage provider and writes ignored coverage output within each workspace. `npm start` runs the compiled server and requires `npm run build` first. The Express server only serves the API; `npm run preview` serves the compiled React client at `http://localhost:4173` and proxies `/api` to it. Verify the API at `GET /api/health`; a healthy server returns `{ "status": "ok" }`. `GET /api/ready` also checks the PostgreSQL connection and returns `{ "status": "ready" }` when the database is available.
+`npm run test:coverage` runs the workspace test suites with Vitest's V8 coverage provider and writes ignored coverage output within each workspace. `npm start` runs the compiled server and requires `npm run build` first. `npm start` serves the API and also the built React app at `http://localhost:3000`. `npm run preview` serves the compiled React client at `http://localhost:4173` and proxies `/api` to it. Verify the API at `GET /api/health`; a healthy server returns `{ "status": "ok" }`. `GET /api/ready` also checks the PostgreSQL connection and returns `{ "status": "ready" }` when the database is available.
 
 The database contains users, courses, weighted categories, assignments, and server-side sessions. Registration and login use Argon2id password hashes and sessions stored in PostgreSQL. Follow the [local database development guide](docs/local-database-development.md) for migrations, shutdown, reset, and troubleshooting. Follow the [Milestone 1 verification guide](docs/verification-guide.md) for the exact sample workflow and expected grade calculations.
 
@@ -259,13 +262,15 @@ docker run --rm -p 3000:3000 \
   grade-tracker
 ```
 
+The image runs with `NODE_ENV=production`, which makes the login cookie HTTPS-only. Over plain `http://localhost` the browser drops that cookie and you can't stay logged in, so add `-e NODE_ENV=development` to the `docker run` command above when testing locally. On Linux, also add `--add-host=host.docker.internal:host-gateway`.
+
 Then open http://localhost:3000.
 
 Note: Render's free plan sleeps the service after 15 minutes without traffic, so the first request after that takes about a minute.
 
 ## Branching
 
-`main` is production. Work goes on feature branches and gets merged with a pull request. Every PR needs approval from the other team member.
+`main` is production. Work goes on feature branches and gets merged with a pull request after the CI checks pass. The other team member reviews the pull request when possible (GitHub does not force an approval).
 
 ## Definition of Done
 
