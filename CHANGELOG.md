@@ -6,6 +6,8 @@ All notable changes to Grade Tracker are documented here. This project follows a
 
 ### Added
 
+- Deployment to Render: a `Dockerfile` that builds the client and server into one container and runs Prisma migrations on startup, and a `render.yaml` Blueprint for the web service plus a Render Postgres database.
+- In production the Express server serves the built React app, with a fallback to `index.html` for app pages and a JSON 404 for unknown `/api` routes.
 - Milestone 2 scope, Definition of Done, workflow conventions, and final coverage targets.
 - Testable acceptance criteria for What-If and the planned revocable secret-link sharing stories.
 - V8 coverage commands for the client and server workspaces.

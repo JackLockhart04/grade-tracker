@@ -113,3 +113,29 @@ describe("JSON request parsing", () => {
     consoleError.mockRestore();
   });
 });
+
+describe("serving the React build", () => {
+  it("sends index.html for app pages and keeps /api separate", async () => {
+    const { mkdtempSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+
+    const clientDistDir = mkdtempSync(join(tmpdir(), "grade-tracker-dist-"));
+    writeFileSync(join(clientDistDir, "index.html"), "<title>Grade Tracker</title>");
+    const app = createApp({ clientDistDir });
+
+    const page = await request(app, "/some/page");
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain("Grade Tracker");
+
+    const health = await request(app, "/api/health");
+    expect(await health.json()).toEqual({ status: "ok" });
+  });
+
+  it("skips the React build when it has not been built", async () => {
+    const app = createApp({ clientDistDir: "/does/not/exist" });
+    const response = await request(app, "/some/page");
+
+    expect(response.status).toBe(404);
+  });
+});
